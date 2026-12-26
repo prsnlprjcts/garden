@@ -1,1 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f1e9">
+<title>A Little Garden for You</title>
+<style>
+  :root{
+    --paper:#fbf6ee; --ink:#526454; --muted:#8b927f;
+    --pink:#d88fa0; --rose:#bd7189; --cream:#f2d7a7;
+    --green:#81977a; --deep:#617b68;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;
+    background:
+      radial-gradient(ellipse at 15% 15%,rgba(228,190,174,.22),transparent 32%),
+      radial-gradient(ellipse at 85% 70%,rgba(183,202,173,.25),transparent 35%),
+      repeating-linear-gradient(0deg,rgba(130,105,79,.018) 0px,rgba(130,105,79,.018) 1px,transparent 1px,transparent 5px),
+      var(--paper);
+    overflow-x:hidden;
+  }
+  body:before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+    mix-blend-mode:multiply;
+  }
+  .page{width:min(100%,900px);margin:auto;padding:42px 20px 28px;position:relative}
+  header{text-align:center;max-width:620px;margin:0 auto 18px}
+  .eyebrow{font:italic 14px Georgia,serif;letter-spacing:.13em;color:#a77e79}
+  h1{font-size:clamp(36px,7vw,60px);font-weight:normal;line-height:1.05;margin:12px 0 12px;color:#637965}
+  .intro{font-size:17px;line-height:1.65;color:#7e8575;margin:0 auto;max-width:480px}
+  .instruction{font:italic 14px Georgia,serif;color:#a28d7d;margin-top:14px}
+  .garden-wrap{
+    position:relative;margin:28px auto 18px;max-width:760px;min-height:390px;
+    border:1px solid rgba(157,157,125,.28);border-radius:48% 48% 25px 25px / 13% 13% 25px 25px;
+    background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(224,230,207,.22));
+    box-shadow:inset 0 0 50px rgba(255,255,255,.42),0 12px 36px rgba(113,118,91,.07);
+    overflow:hidden;
+  }
+  .garden{
+    display:grid;grid-template-columns:repeat(5,1fr);align-items:end;justify-items:center;
+    gap:8px 3px;padding:35px 24px 24px;min-height:390px;
+    background:radial-gradient(ellipse at 50% 100%,rgba(159,184,143,.18),transparent 55%);
+  }
+  .flower{
+    border:0;background:transparent;padding:4px;cursor:pointer;position:relative;
+    width:100%;min-height:135px;display:flex;align-items:center;justify-content:center;
+    transition:transform .25s ease; -webkit-tap-highlight-color:transparent;
+  }
+  .flower:hover{transform:translateY(-6px) rotate(-2deg)}
+  .flower:focus-visible{outline:2px dashed #8c9e83;outline-offset:2px;border-radius:20px}
+  .flower svg{width:min(100%,100px);height:130px;overflow:visible;filter:drop-shadow(0 3px 3px rgba(103,111,82,.10))}
+  .flower .stem{stroke:#789174;stroke-width:3.5;fill:none;stroke-linecap:round}
+  .flower .leaf{fill:#9eaf8d;stroke:#7d987c;stroke-width:1}
+  .petal{stroke:rgba(150,105,111,.20);stroke-width:.8}
+  .flower .center{stroke:rgba(153,119,68,.35);stroke-width:1}
+  .flower.discovered:after{
+    content:"✦";position:absolute;top:8px;right:14px;color:#c69b62;font-size:15px;
+    animation:twinkle 1.8s ease-in-out infinite;
+  }
+  @keyframes twinkle{50%{opacity:.35;transform:scale(.8)}}
+  .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
+  .btn{
+    border:1px solid #b6b99e;border-radius:999px;padding:12px 21px;
+    background:rgba(255,255,255,.48);color:#647a67;font:italic 15px Georgia,serif;
+    cursor:pointer;transition:background .2s,transform .2s;
+  }
+  .btn:hover{background:#fffaf3;transform:translateY(-2px)}
+  .count{text-align:center;font:italic 14px Georgia,serif;color:#9a907e;margin:13px 0 24px}
+  footer{text-align:center;color:#9b8c7e;font:italic 14px Georgia,serif;padding:15px 0 5px}
+  .butterfly{position:absolute;font-size:23px;opacity:.55;animation:float 7s ease-in-out infinite;pointer-events:none}
+  .b1{top:18%;left:10%}.b2{top:37%;right:9%;animation-delay:-3s;font-size:18px}
+  @keyframes float{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(13px,-17px) rotate(12deg)}}
+  .modal{
+    position:fixed;inset:0;display:none;place-items:center;padding:20px;
+    background:rgba(63,74,60,.25);backdrop-filter:blur(4px);z-index:5;
+  }
+  .modal.open{display:grid}
+  .card{
+    width:min(100%,420px);padding:36px 28px 28px;text-align:center;position:relative;
+    background:#fffaf2;border:1px solid #e7d8c8;border-radius:8px 8px 22px 22px;
+    box-shadow:0 20px 70px rgba(55,66,51,.2);
+    animation:appear .28s ease-out;
+  }
+  @keyframes appear{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  .card .little-flower{font-size:34px;margin-bottom:10px}
+  .card p{font-size:22px;line-height:1.5;color:#6d806c;margin:0 0 24px}
+  .close{position:absolute;right:13px;top:10px;border:0;background:none;color:#9a927f;font-size:25px;cursor:pointer}
+  @media(max-width:560px){
+    .page{padding:34px 13px 22px}
+    .garden-wrap{min-height:340px;border-radius:42% 42% 20px 20px / 9% 9% 20px 20px}
+    .garden{grid-template-columns:repeat(4,1fr);gap:2px;padding:25px 10px 18px;min-height:340px}
+    .flower{min-height:112px}
+    .flower svg{height:112px;width:82px}
+    .b1{left:4%}.b2{right:4%}
+  }
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="eyebrow">a small place to pause</div>
+    <h1>A little garden<br>for you</h1>
+    <p class="intro">I planted a few flowers here, just to leave a little happiness for you to find.</p>
+    <div class="instruction">Tap any flower and see what it has to say 🌷</div>
+  </header>
 
+  <section class="garden-wrap" aria-label="Interactive flower garden">
+    <span class="butterfly b1">✿</span><span class="butterfly b2">🦋</span>
+    <div class="garden" id="garden">
+<button class="flower" type="button" aria-label="Tulip 1"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q38 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 58 C34 53 24 39 29 22 C39 25 45 32 50 42 C54 29 63 21 73 22 C79 40 66 54 50 58Z" fill="#e9a7ad" opacity=".78"/>
+        <path d="M50 57 C39 49 38 32 43 17 C49 22 51 31 51 42 C55 29 62 22 68 19 C73 36 66 50 50 57Z" fill="#f3c5bd" opacity=".92"/>
+        <path d="M49 56 C32 51 25 39 29 25 C36 31 41 40 49 48Z" fill="#d98e9c" opacity=".48"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Rose 1"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q43 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 57 C25 57 21 37 35 25 C43 18 57 18 66 26 C80 39 69 57 50 57Z" fill="#e8c58c" opacity=".8"/>
+        <path d="M50 53 C32 51 31 36 42 29 C52 22 66 31 64 42 C62 51 52 54 45 48 C39 43 44 34 51 35 C58 36 58 44 53 46" fill="none" stroke="#d9a96f" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+        <path d="M34 38 C30 28 41 21 49 25 M65 31 C74 38 68 49 61 52 M39 51 C29 48 28 41 31 36" fill="none" stroke="#f3dfad" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M50 32 C57 29 62 36 57 41 C54 45 47 43 47 38" fill="none" stroke="#fff1dc" stroke-width="3" stroke-linecap="round"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Peony 1"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q48 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(0 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(36 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(72 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(108 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(144 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(180 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(216 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(252 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(288 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(324 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#d6c8e7" opacity=".78" transform="rotate(18 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#a993c5" opacity=".78" transform="rotate(63 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#d6c8e7" opacity=".78" transform="rotate(108 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#a993c5" opacity=".78" transform="rotate(153 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#d6c8e7" opacity=".78" transform="rotate(198 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#a993c5" opacity=".78" transform="rotate(243 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#d6c8e7" opacity=".78" transform="rotate(288 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#a993c5" opacity=".78" transform="rotate(333 50 50)"/><circle cx="50" cy="50" r="5" fill="#e9c58d" opacity=".85"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Tulip 2"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q38 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 58 C34 53 24 39 29 22 C39 25 45 32 50 42 C54 29 63 21 73 22 C79 40 66 54 50 58Z" fill="#e7a9bd" opacity=".78"/>
+        <path d="M50 57 C39 49 38 32 43 17 C49 22 51 31 51 42 C55 29 62 22 68 19 C73 36 66 50 50 57Z" fill="#f4d0d3" opacity=".92"/>
+        <path d="M49 56 C32 51 25 39 29 25 C36 31 41 40 49 48Z" fill="#d889a4" opacity=".48"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Rose 2"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q43 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 57 C25 57 21 37 35 25 C43 18 57 18 66 26 C80 39 69 57 50 57Z" fill="#d7b6a0" opacity=".8"/>
+        <path d="M50 53 C32 51 31 36 42 29 C52 22 66 31 64 42 C62 51 52 54 45 48 C39 43 44 34 51 35 C58 36 58 44 53 46" fill="none" stroke="#c99883" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+        <path d="M34 38 C30 28 41 21 49 25 M65 31 C74 38 68 49 61 52 M39 51 C29 48 28 41 31 36" fill="none" stroke="#efd7bd" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M50 32 C57 29 62 36 57 41 C54 45 47 43 47 38" fill="none" stroke="#fff1dc" stroke-width="3" stroke-linecap="round"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Peony 2"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q48 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(0 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(36 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(72 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(108 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(144 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(180 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(216 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(252 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(288 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(324 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#e0e5c8" opacity=".78" transform="rotate(18 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#aab98f" opacity=".78" transform="rotate(63 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#e0e5c8" opacity=".78" transform="rotate(108 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#aab98f" opacity=".78" transform="rotate(153 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#e0e5c8" opacity=".78" transform="rotate(198 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#aab98f" opacity=".78" transform="rotate(243 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#e0e5c8" opacity=".78" transform="rotate(288 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#aab98f" opacity=".78" transform="rotate(333 50 50)"/><circle cx="50" cy="50" r="5" fill="#e9c58d" opacity=".85"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Tulip 3"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q38 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 58 C34 53 24 39 29 22 C39 25 45 32 50 42 C54 29 63 21 73 22 C79 40 66 54 50 58Z" fill="#e9a7ad" opacity=".78"/>
+        <path d="M50 57 C39 49 38 32 43 17 C49 22 51 31 51 42 C55 29 62 22 68 19 C73 36 66 50 50 57Z" fill="#f3c5bd" opacity=".92"/>
+        <path d="M49 56 C32 51 25 39 29 25 C36 31 41 40 49 48Z" fill="#d98e9c" opacity=".48"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Rose 3"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q43 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 57 C25 57 21 37 35 25 C43 18 57 18 66 26 C80 39 69 57 50 57Z" fill="#e8c58c" opacity=".8"/>
+        <path d="M50 53 C32 51 31 36 42 29 C52 22 66 31 64 42 C62 51 52 54 45 48 C39 43 44 34 51 35 C58 36 58 44 53 46" fill="none" stroke="#d9a96f" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+        <path d="M34 38 C30 28 41 21 49 25 M65 31 C74 38 68 49 61 52 M39 51 C29 48 28 41 31 36" fill="none" stroke="#f3dfad" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M50 32 C57 29 62 36 57 41 C54 45 47 43 47 38" fill="none" stroke="#fff1dc" stroke-width="3" stroke-linecap="round"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Peony 3"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q48 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(0 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(36 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(72 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(108 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(144 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(180 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(216 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(252 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#b9a9d4" opacity=".7" transform="rotate(288 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#d6c8e7" opacity=".7" transform="rotate(324 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#d6c8e7" opacity=".78" transform="rotate(18 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#a993c5" opacity=".78" transform="rotate(63 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#d6c8e7" opacity=".78" transform="rotate(108 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#a993c5" opacity=".78" transform="rotate(153 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#d6c8e7" opacity=".78" transform="rotate(198 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#a993c5" opacity=".78" transform="rotate(243 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#d6c8e7" opacity=".78" transform="rotate(288 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#a993c5" opacity=".78" transform="rotate(333 50 50)"/><circle cx="50" cy="50" r="5" fill="#e9c58d" opacity=".85"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Tulip 4"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q38 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 58 C34 53 24 39 29 22 C39 25 45 32 50 42 C54 29 63 21 73 22 C79 40 66 54 50 58Z" fill="#e7a9bd" opacity=".78"/>
+        <path d="M50 57 C39 49 38 32 43 17 C49 22 51 31 51 42 C55 29 62 22 68 19 C73 36 66 50 50 57Z" fill="#f4d0d3" opacity=".92"/>
+        <path d="M49 56 C32 51 25 39 29 25 C36 31 41 40 49 48Z" fill="#d889a4" opacity=".48"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Rose 4"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q43 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 57 C25 57 21 37 35 25 C43 18 57 18 66 26 C80 39 69 57 50 57Z" fill="#d7b6a0" opacity=".8"/>
+        <path d="M50 53 C32 51 31 36 42 29 C52 22 66 31 64 42 C62 51 52 54 45 48 C39 43 44 34 51 35 C58 36 58 44 53 46" fill="none" stroke="#c99883" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+        <path d="M34 38 C30 28 41 21 49 25 M65 31 C74 38 68 49 61 52 M39 51 C29 48 28 41 31 36" fill="none" stroke="#efd7bd" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M50 32 C57 29 62 36 57 41 C54 45 47 43 47 38" fill="none" stroke="#fff1dc" stroke-width="3" stroke-linecap="round"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Peony 4"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q48 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(0 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(36 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(72 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(108 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(144 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(180 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(216 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(252 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#c4cfa9" opacity=".7" transform="rotate(288 50 50)"/><ellipse cx="50" cy="34" rx="8.5" ry="19" fill="#e0e5c8" opacity=".7" transform="rotate(324 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#e0e5c8" opacity=".78" transform="rotate(18 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#aab98f" opacity=".78" transform="rotate(63 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#e0e5c8" opacity=".78" transform="rotate(108 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#aab98f" opacity=".78" transform="rotate(153 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#e0e5c8" opacity=".78" transform="rotate(198 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#aab98f" opacity=".78" transform="rotate(243 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#e0e5c8" opacity=".78" transform="rotate(288 50 50)"/><ellipse cx="50" cy="39" rx="6" ry="12" fill="#aab98f" opacity=".78" transform="rotate(333 50 50)"/><circle cx="50" cy="50" r="5" fill="#e9c58d" opacity=".85"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+<button class="flower" type="button" aria-label="Tulip 5"><svg viewBox="0 0 100 130" aria-hidden="true"><path class="stem" d="M50 57 Q38 91 51 124"/><path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/><path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/><g><path d="M50 58 C34 53 24 39 29 22 C39 25 45 32 50 42 C54 29 63 21 73 22 C79 40 66 54 50 58Z" fill="#e9a7ad" opacity=".78"/>
+        <path d="M50 57 C39 49 38 32 43 17 C49 22 51 31 51 42 C55 29 62 22 68 19 C73 36 66 50 50 57Z" fill="#f3c5bd" opacity=".92"/>
+        <path d="M49 56 C32 51 25 39 29 25 C36 31 41 40 49 48Z" fill="#d98e9c" opacity=".48"/></g><g opacity=".22" fill="#fffaf1"><path d="M39 30 Q45 21 49 28 Q44 32 39 30Z"/><path d="M59 25 Q65 22 66 29 Q62 30 59 25Z"/></g></svg></button>
+  </div>
+  </section>
+
+  <div class="count" id="count">You've found 0 of 13 little flowers.</div>
+  <footer>Made with a little love, just for you ♡</footer>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="message">
+  <div class="card">
+    <button class="close" id="close" aria-label="Close">×</button>
+    <div class="little-flower" id="flowerEmoji">🌷</div>
+    <p id="message"></p>
+  </div>
+</div>
+
+<script>
+const messages = [
+  "I hope something lovely surprises you today.",
+  "A tiny reminder: you make the world a little brighter.",
+  "You deserve soft days, good coffee, and reasons to smile.",
+  "I hope you get to do something today that makes you genuinely happy.",
+  "Even the smallest moments can hold a little magic.",
+  "You are allowed to rest. The world can wait a minute.",
+  "I hope life is extra gentle with you today.",
+  "Here's a flower for no particular reason. Just because.",
+  "May your day have a little more sunshine than you expected.",
+  "You deserve all the kindness you so easily give to others.",
+  "Somewhere, a little garden is cheering you on.",
+  "I hope you laugh so hard that you forget what you were worried about.",
+  "A reminder to drink some water and be nice to yourself.",
+];
+
+const palettes = [
+  ["#e9a7ad","#f3c5bd","#d98e9c"], ["#e8c58c","#f3dfad","#d9a96f"],
+  ["#b9a9d4","#d6c8e7","#a993c5"], ["#e7a9bd","#f4d0d3","#d889a4"],
+  ["#d7b6a0","#efd7bd","#c99883"], ["#c4cfa9","#e0e5c8","#aab98f"]
+];
+const emojis = ["🌷","🌹","🌸"];
+const garden = document.getElementById("garden");
+const modal = document.getElementById("modal");
+const messageEl = document.getElementById("message");
+const flowerEmoji = document.getElementById("flowerEmoji");
+const countEl = document.getElementById("count");
+const found = new Set();
+let lastIndex = -1;
+
+function flowerSVG(index){
+  const palette = palettes[index % palettes.length];
+  const petalCount = [6,7,8,5,6,7][index % 6];
+  const tilt = (index % 3 - 1) * 5;
+  let petals = "";
+  for(let i=0;i<petalCount;i++){
+    const angle = i*360/petalCount;
+    petals += `<ellipse class="petal" cx="50" cy="30" rx="${index%3===1?9:10}" ry="${index%4===0?18:16}" fill="url(#p${index})" transform="rotate(${angle} 50 50)"/>`;
+  }
+  return `<svg viewBox="0 0 100 130" aria-hidden="true">
+    <defs><radialGradient id="p${index}" cx="35%" cy="25%" r="80%">
+      <stop offset="0" stop-color="${palette[1]}"/><stop offset=".72" stop-color="${palette[0]}"/><stop offset="1" stop-color="${palette[2]}"/>
+    </radialGradient><radialGradient id="c${index}"><stop stop-color="#fff0b9"/><stop offset="1" stop-color="#c69a58"/></radialGradient></defs>
+    <path class="stem" d="M50 57 Q${43+tilt} 91 51 124"/>
+    <path class="leaf" d="M48 91 Q22 76 26 94 Q34 107 49 97Z"/>
+    <path class="leaf" d="M51 105 Q76 86 77 102 Q70 115 51 109Z"/>
+    <g transform="translate(0 3)">${petals}<circle class="center" cx="50" cy="50" r="8" fill="url(#c${index})"/></g>
+  </svg>`;
+}
+[...garden.children].forEach((button,i)=>{
+  button.addEventListener("click",()=>showMessage(i));
+});
+function updateCount(){
+  countEl.textContent=`You've found ${found.size} of 13 little flowers.`;
+}
+function showMessage(index){
+  lastIndex=index;found.add(index);
+  garden.children[index].classList.add("discovered");
+  messageEl.textContent=messages[index];
+  flowerEmoji.textContent=emojis[index%emojis.length];
+  modal.classList.add("open");updateCount();
+  document.getElementById("close").focus();
+}
+function closeModal(){modal.classList.remove("open")}
+document.getElementById("close").addEventListener("click",closeModal);
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+</script>
+</body>
+</html>
